@@ -1,0 +1,41 @@
+server:
+  # 故意用 8090，避免和主项目（8088）或其他程序冲突
+  port: 8090
+
+spring:
+  application:
+    name: auth-demo
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 独立数据库 takeout_auth，只放 employee 和 user 两张表
+    url: jdbc:mysql://localhost:3306/takeout_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: "chen770628"
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.shiguang.takeout.entity
+  configuration:
+    # 数据库下划线字段 → Java 驼峰属性（create_time → createTime）
+    map-underscore-to-camel-case: true
+    # 开发阶段打印 SQL，方便对照控制台看每一步查了什么
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 业务自定义配置
+takeout:
+  jwt:
+    # 两把不同的密钥：管理端令牌和用户端令牌互不通用
+    # 生产环境必须换成随机长字符串（至少 32 字节），并从环境变量读取
+    admin-secret: shiguang-takeout-admin-secret-key-2026-please-change-me
+    user-secret: shiguang-takeout-user-secret-key-2026-please-change-me
+    # 有效期 7 天（毫秒）
+    expire: 604800000
+  # 演示模式：短信验证码固定为该值，接口会直接返回给前端
+  demo-sms-code: "123456"
+
+logging:
+  level:
+    com.shiguang.takeout: debug
